@@ -32,9 +32,10 @@ def _adopt_legacy_files():
 def _migrate(connection):
     """Bring databases created by older versions up to date."""
     columns = {row[1] for row in connection.execute("PRAGMA table_info(MEDICATION_SCHEDULE)")}
-    if "Created_At" not in columns:
-        connection.execute("ALTER TABLE MEDICATION_SCHEDULE ADD COLUMN Created_At DATETIME")
-        connection.commit()
+    for column in ("Created_At", "Stopped_At"):
+        if column not in columns:
+            connection.execute(f"ALTER TABLE MEDICATION_SCHEDULE ADD COLUMN {column} DATETIME")
+    connection.commit()
 
 
 def initialize_database():
